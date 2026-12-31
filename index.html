@@ -16,11 +16,14 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 </style>
 <meta name="description" content="Jogo de luta de humor para o celular, com dois personagens inventados brigando de camisa de linho.">
 <meta name="versao-do-jogo" content="enzo-vs-vicenzo@15a10100">
+<meta name="sentry-dsn" content="https://0cce82fd0c1302cec694d1e414a03910@o4512697355468800.ingest.us.sentry.io/4512697360580608">
+<script src="contagem.js?v=15a10100" async></script>
 <style>#nota{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font:700 13px/1.2 "Barlow Condensed",system-ui,sans-serif;color:#2a1233;pointer-events:none}#nota[hidden]{display:none}@media (orientation:landscape){#nota{color:#fff6e4}}</style>
 </head>
 <body>
 <canvas id="jogo" role="application" tabindex="0" aria-label="Enzo vs Vicenzo, jogo de luta. Setas e Enter escolhem no menu. Na luta: A e D andam, W pula, S agacha, F soco, G chute, H especial, R defesa, espaço usa a mesada cheia, Esc pausa.">Este jogo precisa de um navegador com suporte a canvas.</canvas>
 <input id="musica" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" aria-label="Usar minha música" hidden>
+<p id="nota">As partidas são contadas de forma anônima.</p>
 <script>
 {
 // ---------- utilidades ----------
