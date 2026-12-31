@@ -1,0 +1,14 @@
+{
+  "name": "enzo-vs-vicenzo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Jogo de luta de humor com dois personagens inventados, para jogar no celular.",
+  "type": "module",
+  "scripts": {
+    "montar": "node ferramentas/montar.mjs"
+  },
+  "devDependencies": {
+    "@sentry/browser": "11.30.0",
+    "esbuild": "0.28.2"
+  }
+}
