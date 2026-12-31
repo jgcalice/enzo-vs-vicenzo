@@ -28,10 +28,14 @@ const dsn = readFileSync(aqui('sentry-dsn.txt'), 'utf8').trim();
 if (dsn && !/^https:\/\/[0-9a-f]+@[a-z0-9.-]+\/\d+$/i.test(dsn)) parar('o endereço em sentry-dsn.txt não parece um DSN do Sentry.');
 const versao = createHash('sha256').update(fonte).digest('hex').slice(0, 8);
 
+await build({ entryPoints: [aqui('ferramentas/contagem.js')], outfile: aqui('contagem.js'), bundle: true, minify: true, format: 'iife', target: 'es2020', legalComments: 'eof', define: { __SENTRY_DEBUG__: 'false', __SENTRY_TRACING__: 'false' }, logLevel: 'error' });
+const versaoContagem = createHash('sha256').update(readFileSync(aqui('contagem.js'))).digest('hex').slice(0, 8);
+
 const cabeca = `<meta name="description" content="Jogo de luta de humor para o celular, com dois personagens inventados brigando de camisa de linho.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232a1233'/%3E%3Ccircle cx='16' cy='16' r='9' fill='%23ffc93c'/%3E%3C/svg%3E">
 <meta name="versao-do-jogo" content="enzo-vs-vicenzo@${versao}">
 ${dsn ? `<meta name="sentry-dsn" content="${dsn}">
-<script src="contagem.js?v=${versao}" async></script>
+<script src="contagem.js?v=${versaoContagem}" async></script>
 ` : ''}<style>#nota{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font:700 13px/1.2 "Barlow Condensed",system-ui,sans-serif;color:#2a1233;pointer-events:none}#nota[hidden]{display:none}@media (orientation:landscape){#nota{color:#fff6e4}}</style>
 `;
 const nota = dsn ? '<p id="nota">As partidas são contadas de forma anônima.</p>\n' : '';
@@ -45,7 +49,6 @@ const abre = html.indexOf('<script>\n{');
 if (nota && abre < 0) parar('não achei onde começa o código do jogo.');
 if (nota) html = html.slice(0, abre) + nota + html.slice(abre);
 
-await build({ entryPoints: [aqui('ferramentas/contagem.js')], outfile: aqui('contagem.js'), bundle: true, minify: true, format: 'iife', target: 'es2020', legalComments: 'eof', define: { __SENTRY_DEBUG__: 'false', __SENTRY_TRACING__: 'false' }, logLevel: 'error' });
 writeFileSync(aqui('index.html'), html);
 if (novo) copyFileSync(resolve(novo), aqui('jogo/original.html'));
 console.log(`Site montado. Versão ${versao}. Contagem: ${dsn ? 'ligada' : 'desligada, falta o endereço do Sentry em sentry-dsn.txt'}.`);

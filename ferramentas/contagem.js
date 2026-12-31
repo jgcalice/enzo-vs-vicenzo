@@ -24,7 +24,7 @@ function ligar() {
   init({
     dsn,
     release: lerMeta('versao-do-jogo') || undefined,
-    environment: location.hostname.endsWith('.github.io') ? 'site' : 'teste',
+    environment: location.hostname.endsWith('.github.io') && !/[?&]teste\b/.test(location.search) ? 'site' : 'teste',   // abra com ?teste para não misturar testes com jogadores
     dataCollection: { userInfo: false, cookies: false, httpHeaders: false, urlQueryParams: false, stackFrameVariables: false },
     defaultIntegrations: false,             // sem gravação de tela, sem histórico de cliques, sem endereço de origem
     integrations: [
