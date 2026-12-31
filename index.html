@@ -15,7 +15,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #musica[hidden]{display:none}
 </style>
 <meta name="description" content="Jogo de luta de humor para o celular, com dois personagens inventados brigando de camisa de linho.">
-<meta name="versao-do-jogo" content="enzo-vs-vicenzo@f7dca0d8">
+<meta name="versao-do-jogo" content="enzo-vs-vicenzo@15a10100">
 <style>#nota{position:absolute;left:0;right:0;bottom:max(6px,env(safe-area-inset-bottom));margin:0;padding:0 12px;text-align:center;font:700 13px/1.2 "Barlow Condensed",system-ui,sans-serif;color:#2a1233;pointer-events:none}#nota[hidden]{display:none}@media (orientation:landscape){#nota{color:#fff6e4}}</style>
 </head>
 <body>
@@ -80,7 +80,7 @@ const LINES = {
   ouch: ['Pô, meeeu!', 'Olha o linho!', 'Meu cabelo!', 'Isso amassa!', 'Meu pai vai saber!', 'No rosto não!', 'Calma, meu!', 'Vou te processar!', 'Essa água era com gás!', 'Passei gel à toa!'],
   taunt: ['Seu coach é fraco!', 'Cê faz pace de 7!', 'Linho misto!', 'Vai de econômica!', 'Seu crachá é azul!', 'Cê divide a conta!'],
   win: {
-    enzo: ['Avisa seu coach que a mentoria não pegou.', 'Foi nocaute, mas no post vai virar case.', 'Linho amassa. Você também.', 'Meu pai falou pra ganhar. Aí eu ganhei.'],
+    enzo: ['Avisa seu coach que a frase não pegou.', 'Foi nocaute, mas no post vai virar case.', 'Linho amassa. Você também.', 'Meu pai falou pra ganhar. Aí eu ganhei.'],
     vicenzo: ['Não foi briga. Foi feedback.', 'Acordei às 5h só pra isso.', 'Perder é mindset. O seu.', 'Manda a conta da lavanderia pro meu pai.']
   },
   combo: { 3: 'Alinhado!', 5: 'Escalável!', 7: 'Unicórnio!', 10: 'Abriu capital!' }
@@ -170,6 +170,8 @@ const Sound = {
       case 'bell': for (const [f, v] of [[523, .3], [1046, .16], [1568, .1], [2210, .06]]) this.tone(f, f * .995, 1.1, v, 'sine'); break;
       case 'gong': for (const [f, v] of [[98, .5], [147, .3], [233, .2], [311, .12]]) this.tone(f, f * .97, 1.8, v, 'triangle'); this.hiss(2400, 500, 1, .14, .5); break;
       case 'phone': for (let i = 0; i < 6; i++) this.tone(i % 2 ? 960 : 770, i % 2 ? 960 : 770, .05, .18, 'square', i * .055); break;
+      case 'whistle': this.tone(1500, 2500, .16, .2, 'sine'); this.tone(2500, 1700, .26, .2, 'sine', .17); this.hiss(2600, 2200, .4, .05, 4); break;
+      case 'boat': this.tone(196, 194, .5, .26, 'sawtooth'); this.tone(247, 245, .5, .2, 'sawtooth'); for (let i = 0; i < 22; i++) { const v = Math.sin((i + 1) / 23 * Math.PI); this.hiss(260, 120, .07, 1.2 * v, 1, 'lowpass', .3 + i * .055); } this.hiss(1800, 700, 1.1, .4, .6, 'bandpass', .6); break;
       case 'heli': for (let i = 0; i < 26; i++) { const v = Math.sin((i + 1) / 27 * Math.PI); this.hiss(420, 160, .06, 1.1 * v, 1, 'lowpass', i * .072); this.hiss(900, 500, .04, .8 * v, 1.2, 'bandpass', i * .072); }; break;
       case 'bark': for (const a of [0, .21]) { this.voice(330, 190, .1, A, O, .75, a); this.hiss(1300, 600, .06, .25, 1, 'bandpass', a); } break;
       case 'rip': for (let i = 0; i < 6; i++) this.hiss(2200 + i * 300, 1600, .045, .4, 1.5, 'bandpass', i * .035); break;
@@ -720,19 +722,16 @@ const MOVES = {
   frase: { title: 'Frase de coach', dur: 42, mood: 'shout', keys: [[9, P({ ln: -.3, hd: -.25, af: [30, 20], ab: [-30, 20], hx: -8 })], [14, P({ ln: .34, hd: .1, af: [74, -14], ab: [20, -34], hx: 12, lf: [50, 0] }), 'o'], [28, P({ ln: .28, hd: .05, af: [70, -10], ab: [20, -32], hx: 10, lf: [48, 0] })], [42, BASE]],
     at: { 14: (f, G) => G.shoot(f, 'word') } },
   pace: { title: 'Pace de 4 e 30', dur: 44, run: [6, 26], sfx: 'whooshL', mv: [[6, 24, 15], [24, 30, 6]], keys: [[6, P({ ln: .5, hy: -90, af: [30, 30], ab: [-30, 30] })], [26, P({ ln: .62, hy: -96, af: [70, 0], ab: [-20, 30] })], [30, P({ ln: .2, hy: -92, lf: [50, 0], lb: [-30, 0] })], [44, BASE]],
-    hits: [{ a: 8, b: 25, box: [0, -210, 108, -60], dmg: 11, stun: 26, kb: 12, ky: -9, hs: 11, sfx: 'heavy', big: 1 }] },
+    hits: [{ a: 8, b: 25, box: [0, -210, 108, -60], dmg: 9, stun: 26, kb: 12, ky: -9, hs: 11, sfx: 'heavy', big: 1 }] },
   smash: { title: 'Smash de beach tennis', dur: 44, prop: 'racket', smear: 'prop', sfx: 'whooshL', mv: [[8, 14, 4]], keys: [[9, P({ ab: [-56, -40], eb: -1, af: [40, -30], ln: -.3, hx: -8, hd: -.2 })], [14, P({ ab: [48, -86], af: [-14, 10], ln: .12, hx: 12, hd: -.2, fb: .5, hy: -110 }), 'o'], [19, P({ ab: [86, 20], af: [-26, 20], ln: .5, hx: 22, lf: [56, 0], fb: .6 }), 'o'], [28, P({ ab: [70, 34], af: [-26, 20], ln: .46, hx: 18, lf: [54, 0], fb: .4 })], [44, BASE]],
     hits: [{ a: 11, b: 20, box: [-10, -330, 158, -110], dmg: 12, stun: 30, kb: 7, ky: -13, hs: 10, sfx: 'racket', hi: 1, big: 1 }] },
-  mentoria: { title: 'Mentoria intensiva', dur: 46, super: 1, run: [4, 28], mv: [[4, 26, 17]], sfx: 'whooshL', keys: [[4, P({ ln: .5, hy: -92 })], [28, P({ ln: .6, hy: -96, af: [80, -4], ab: [60, 4] })], [34, P({ ln: .3, lf: [50, 0] })], [46, BASE]],
-    hits: [{ a: 5, b: 27, box: [0, -230, 114, -40], dmg: 3, stun: 40, kb: 0, hs: 8, sfx: 'punch', grab: 1 }] },
-  surra: { dur: 74, inv: 1, keys: [], custom: 1 }
+  lancha: { title: 'Lancha do papai', dur: 62, super: 1, moods: [[0, 'blow'], [22, 'shout'], [44, 'grin']], keys: [[8, P({ hy: -108, ln: -.06, hd: -.1, af: [40, 40], ab: [34, -8] })], [20, P({ hy: -108, ln: -.1, hd: -.16, af: [40, 40], ab: [35, -9] })], [26, P({ hy: -100, ln: .2, hx: 8, af: [92, -14], ab: [-20, 44], lf: [48, 0], fb: .4 }), 'o'], [46, P({ hy: -101, ln: .16, hx: 7, af: [90, -18], ab: [-20, 44], lf: [48, 0], fb: .4 })], [62, BASE]], at: { 2: (f, G) => G.callBoat(f) } }
 };
 const KIT = {
   enzo: { sN: 'bolinha', sB: 'cartao', sF: 'networking', sD: 'rolha', X: 'heli' },
-  vicenzo: { sN: 'vape', sB: 'frase', sF: 'pace', sD: 'smash', X: 'mentoria' }
+  vicenzo: { sN: 'vape', sB: 'frase', sF: 'pace', sD: 'smash', X: 'lancha' }
 };
 const COACH = ['MINDSET!', 'FOCO!', 'DISCIPLINA!', 'ACREDITA!', 'ESCALA!', 'NETWORK!'];
-const SURRA = ['FOCO', 'FORÇA', 'FÉ', 'META', 'PIX', 'BÔNUS', 'EXIT'];
 
 // ---------- lutador ----------
 class Fighter {
@@ -853,7 +852,6 @@ class Fighter {
   runMove(o) {
     const m = this.mv, t = this.t;
     if (m.at && m.at[t]) m.at[t](this, G);
-    if (m.custom) return this.surra(o);
     if (m.mv) for (const [a, b, v] of m.mv) if (t >= a && t < b && !(this.didHit && m.run)) this.vx = v * this.f;
     // pose
     let a = [0, this.from], b = m.keys[0];
@@ -866,15 +864,6 @@ class Fighter {
       if (m.next && t >= m.from && this.buf.p && !this.inp.d) { this.buf.p = 0; this.start(m.next); return; }
       if (this.didHit && !m.title && t > 5) { if (this.buf.x && this.meter >= 100) { this.buf.x = 0; this.start(this.kit.X); return; } if (this.buf.s) { this.tryAttack(); return; } if (m.next && this.buf.k) { this.buf.k = 0; this.start(this.inp.d ? 'sweep' : 'kick'); return; } if (m.next && this.buf.p && this.inp.d) { this.buf.p = 0; this.start('gancho'); } }
     }
-  }
-  surra(o) {                              // sequência da Mentoria intensiva
-    const t = this.t, n = Math.floor(t / 7), k = (t % 7) / 7; o.f = -this.f;
-    if (t < 50) {
-      const L = n % 2, R = easeOut(clamp(k * 2.2, 0, 1)); const out = [100, -14 + (n % 3) * 18], inn = [20, 10];
-      this.pose = P({ ln: .3 + (L ? .06 : -.04), hx: 14, lf: [52, 0], lb: [-40, 0], fb: .4, af: L ? mix2(inn, out, R) : mix2(out, inn, R), ab: L ? mix2(out, inn, R) : mix2(inn, out, R) });
-      if (t % 7 === 2 && n < 7) { o.hurtP = n % 2 ? POSE.hurtHi : POSE.hurtLo; o.pose = mixPose(o.pose, o.hurtP, .8); o.hurtF = n % 2 ? 'hurt2' : 'gut'; o.snap(); G.damage(this, o, 2.6, { sfx: 'punch', hs: 3, hi: n % 2 }); G.word(o.x + (n % 2 ? 96 : -70) * this.f, GY - 290 + (n * 47 % 130), SURRA[n], ['#fff', GOLD][n % 2], 44); }
-    } else if (t < 60) this.pose = mixPose(this.pose, P({ ab: [-10, 66], hy: -56, ln: .5, lf: [44, 0] }), .4);
-    else { this.pose = mixPose(this.pose, P({ ab: [46, -96], hy: -112, ln: -.16, hd: -.3, hx: 16, af: [10, 40], fb: .7 }), .6); if (t === 61) { G.launch(this, o, { dmg: 9, kb: 9, ky: -17, hs: 14, sfx: 'heavy', big: 1 }); } }
   }
   solve() {
     const p = this.pose; if (this.squash > .01) p.hy += this.squash * 90;
@@ -952,9 +941,9 @@ function gait(s, o = {}) {
 
 // ---------- adversário do computador ----------
 const LEVELS = [
-  { name: 'Estagiário', re: 30, bl: .16, ag: .34, cb: .2, aa: .08, su: .25, dmg: .8 },
-  { name: 'Pleno', re: 14, bl: .52, ag: .66, cb: .62, aa: .42, su: .75, dmg: 1 },
-  { name: 'Herdeiro', re: 8, bl: .72, ag: .8, cb: .9, aa: .75, su: 1, dmg: 1 }
+  { name: 'Estagiário', re: 33, bl: .148, ag: .322, cb: .18, aa: .07, su: .235, dmg: .8 },
+  { name: 'Pleno', re: 15.5, bl: .48, ag: .62, cb: .55, aa: .38, su: .7, dmg: 1 },
+  { name: 'Herdeiro', re: 9, bl: .67, ag: .77, cb: .83, aa: .68, su: .94, dmg: 1 }
 ];
 class Brain {
   constructor(f, lv) { this.f = f; this.L = LEVELS[lv]; this.n = 0; this.wait = 30; this.hold = {}; this.until = 0; this.tap = {}; this.block = 0; this.seen = null; this.seenShot = new Set(); this.combo = 0; this.from = 0; }
@@ -969,6 +958,8 @@ class Brain {
     for (const s of G.shots) if (s.own !== f && !this.seenShot.has(s) && Math.abs(s.x - f.x) < 300 && (f.x - s.x) * s.vx > 0) { this.seenShot.add(s); if (Math.random() < L.bl + .15) { if (s.k === 'vape' && Math.random() < .6 && f.free) { this.hold = { d: 1 }; this.until = n + 34; } else if (s.k !== 'vape' && Math.random() < .4 && f.free) { this.tap.u = 3; this.tap[F] = 22; } else { this.from = n; this.block = n + 40; } } }
     if (o.rope && !o.rope.hit && d < 420 && !this.ropeSeen) { this.ropeSeen = 1; if (Math.random() < L.bl) { this.from = n; this.block = n + 26; } } if (!o.rope) this.ropeSeen = 0;
     if (G.heli && G.heli.own !== f && G.heli.drop && !G.heli.seen) { G.heli.seen = 1; if (Math.random() < L.bl) { this.hold = { [Math.random() < .5 ? 'l' : 'r']: 1 }; this.until = n + 34; this.block = 0; } else if (Math.random() < L.bl) { this.from = n + 10; this.block = n + 70; } }
+    if (G.boat && G.boat.own !== f && !G.boat.seen && (f.x - G.boat.x) * G.boat.d > 0 && Math.abs(f.x - G.boat.x) < 430) { G.boat.seen = 1; const r = Math.random(); if (r < L.bl * .6) this.boatAt = 1; else if (r < L.bl) { this.from = n; this.block = n + 40; } }
+    if (this.boatAt && G.boat && Math.abs(f.x - G.boat.x) < 250) { this.boatAt = 0; this.tap.u = 3; }
     for (const k in this.tap) { if (this.tap[k] > 0) { this.tap[k]--; if (this.tap[k] > 0) out[k] = true; } else delete this.tap[k]; }
     if (n < this.block && n >= this.from && !f.mv) { if (o.mv && o.mv.cr) out.d = true; return { b: true, d: out.d }; }
     // emendas quando acerta
@@ -986,7 +977,7 @@ class Brain {
     this.wait = Math.round(rnd(L.re * .5, L.re * 1.3)); const r = Math.random(), go = (h, t) => { this.hold = h; this.until = n + t; };
     if (o.st === 'down' || o.st === 'up') { if (d < 130) go({ [B]: 1 }, rnd(8, 20)); else if (r < .3 && d > 260) this.press({ s: 1 }); return out; }
     if (!o.ground && o.st === 'jump' && d < 190 && Math.random() < L.aa) { this.press({ d: 1, [Math.random() < .5 ? 's' : 'p']: 1 }); this.tap.d = 5; return out; }
-    if (f.meter >= 100 && Math.random() < L.su && (f.id === 'enzo' ? d > 150 : d < 330) && o.st !== 'air') { this.press({ x: 1 }); return out; }
+    if (f.meter >= 100 && Math.random() < L.su && d > 150 && o.st !== 'air') { this.press({ x: 1 }); return out; }
     if (o.st === 'stun') { if (d > 110) go({ [F]: 1 }, 8); else this.press({ p: 1 }); this.wait = 2; return out; }
     if (Math.random() > L.ag) { if (r < .35) go({ [B]: 1 }, rnd(10, 26)); else if (r < .6) go({ [F]: 1 }, rnd(8, 20)); return out; }
     if (d > 330) { if (r < .5) go({ [F]: 1 }, rnd(18, 40)); else if (r < .8) { this.press({ s: 1 }); if (f.kit.sB && Math.random() < .3) this.tap[B] = 5; } else { this.tap.u = 3; this.tap[F] = 30; } }
@@ -1066,14 +1057,14 @@ function drawCup(g, s) { g.save(); g.scale(s, s); g.lineJoin = 'round'; g.stroke
 const Store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('rinha.' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('rinha.' + k, JSON.stringify(v)); } catch (e) { } } };
 
 const G = {
-  phase: 'title', t: 0, f: [], fx: [], shots: [], freeze: 0, shake: 0, slow: 0, superT: 0, superWho: null, heli: null, brains: [null, null], cam: { x: 750, z: 1, fy: null }, viewW: 700,
+  phase: 'title', t: 0, f: [], fx: [], shots: [], freeze: 0, shake: 0, slow: 0, superT: 0, superWho: null, heli: null, boat: null, brains: [null, null], cam: { x: 750, z: 1, fy: null }, viewW: 700,
   round: 1, clock: 60, clockT: 0, banner: null, bubble: null, names: [], pt: 0, winner: null, fin: null, paused: false, mode: 'cpu', level: 1, me: 'enzo', bubbleCd: 0, streak: 0, comboMsg: [null, null],
 
   attract() {
     this.phase = 'title'; this.pt = 0; this.setup('enzo', 'vicenzo'); this.brains = [new Brain(this.f[0], 1), new Brain(this.f[1], 1)]; Sound.quiet = true; if (Sound.ctx) Sound.startMusic('menu');
   },
   setup(a, b) { this.f = [new Fighter(a, 0), new Fighter(b, 1)]; this.clean(); this.round = 1; this.winner = null; this.cam = { x: 750, z: 1, fy: null }; },
-  clean() { Object.assign(this, { fx: [], shots: [], heli: null, freeze: 0, slow: 0, superT: 0, fin: null, banner: null, bubble: null, names: [], koT: 0, comboMsg: [null, null] }); },
+  clean() { Object.assign(this, { fx: [], shots: [], heli: null, boat: null, freeze: 0, slow: 0, superT: 0, fin: null, banner: null, bubble: null, names: [], koT: 0, comboMsg: [null, null] }); },
   newMatch() {
     const other = this.me === 'enzo' ? 'vicenzo' : 'enzo'; this.setup(this.me, other); Sound.quiet = false;
     this.brains = [null, this.mode === 'cpu' ? new Brain(this.f[1], this.level) : null]; this.lines = pick(LINES.intro);
@@ -1090,7 +1081,7 @@ const G = {
   shakeBy(n) { this.shake = Math.max(this.shake, n); },
   foam(f) { const [x, y] = [f.x + f.f * (f.J.wB[0] + 30), GY + f.y + f.J.wB[1] - 40]; for (let i = 0; i < 3; i++) this.fx.push({ k: 'foam', x, y, vx: f.f * rnd(1, 8), vy: rnd(-17, -7), s: rnd(4, 11), t: 0, life: rnd(16, 34) }); },
   moveName(f, txt, sup) { if (!sup) this.names[f.side] = { txt, t: 0 }; },
-  superFlash(f) { this.superT = 50; this.superWho = f; Sound.fx(f.id === 'enzo' ? 'phone' : 'gong'); },
+  superFlash(f) { this.superT = 50; this.superWho = f; Sound.fx(f.id === 'enzo' ? 'phone' : 'whistle'); },
 
   // ---- dano ----
   meterUp(f, n) { const was = f.meter; f.meter = Math.min(100, f.meter + n); if (was < 100 && f.meter >= 100) Sound.fx('full'); },
@@ -1119,7 +1110,6 @@ const G = {
       return false;
     }
     const inAir = d.st === 'air' || !d.ground; h = { ...h, x, y };
-    if (h.grab) { d.set('held'); d.hurtP = POSE.hurtHi; d.f = -a.f; d.y = 0; d.vy = 0; this.damage(a, d, h.dmg, h); a.start('surra'); a.x = d.x - a.f * 126; return true; }
     if (inAir) { if (++d.juggle > 4) return false; this.launch(a, d, { ...h, ky: h.ky ? h.ky * .8 : -9.5, kb: Math.max(4, h.kb * .7) }); }
     else if (h.ky) this.launch(a, d, h);
     else { d.set('hurt'); const s = h.sfx === 'slap'; d.hurtP = h.cough ? POSE.cough : h.hi ? s ? POSE.hurtHi2 : pick([POSE.hurtHi, POSE.hurtHi3, POSE.hurtHi2]) : pick([POSE.hurtLo, POSE.hurtLo2]); d.hurtF = h.hi ? pick(['hurt', 'hurt2']) : 'gut'; d.cough = h.cough || 0; d.stun = d.stun0 = h.stun; d.vx = a.f * h.kb; d.f = -a.f; d.mv = null; d.mvId = ''; d.rope = null; d.pose = mixPose(d.pose, d.hurtP, .62); d.vel = null; d.snap(); this.damage(a, d, h.dmg, h); }
@@ -1134,7 +1124,7 @@ const G = {
   },
 
   // ---- especiais ----
-  shoot(f, k) { if (k === 'vape') { Sound.fx('puff'); this.shots.push({ k, own: f, x: f.x + f.f * 74, y: GY - 232, vx: f.f * 7.2, t: 0, dmg: 9 }); FX.vape(f.x + f.f * 44, GY - 232, f.f, 5); return; } if (k === 'ball') { Sound.fx('ball'); const x = f.x + f.f * 118, y = GY - 150; this.shots.push({ k, own: f, x, y, vx: f.f * 15, vy: .4, t: 0, dmg: 7 }); FX.spark(x, y, false, '#ffd3e8'); return; } if (k === 'cup') Sound.fx('card'); else Sound.fx('shout'); this.shots.push({ k, own: f, x: f.x + f.f * 92, y: GY - 176, vx: f.f * (k === 'cup' ? 10.5 : 7.4), t: 0, txt: pick(COACH), dmg: k === 'cup' ? 8 : 9 }); },
+  shoot(f, k) { if (k === 'vape') { Sound.fx('puff'); this.shots.push({ k, own: f, x: f.x + f.f * 74, y: GY - 232, vx: f.f * 7.2, t: 0, dmg: 7 }); FX.vape(f.x + f.f * 44, GY - 232, f.f, 5); return; } if (k === 'ball') { Sound.fx('ball'); const x = f.x + f.f * 118, y = GY - 150; this.shots.push({ k, own: f, x, y, vx: f.f * 15, vy: .4, t: 0, dmg: 9 }); FX.spark(x, y, false, '#ffd3e8'); return; } if (k === 'cup') Sound.fx('card'); else Sound.fx('shout'); this.shots.push({ k, own: f, x: f.x + f.f * 92, y: GY - 176, vx: f.f * (k === 'cup' ? 10.5 : 7.4), t: 0, txt: pick(COACH), dmg: k === 'cup' ? 8 : 9 }); },
   tickShots() {
     for (const s of this.shots) {
       s.t++; s.x += s.vx; const d = this.f[1 - s.own.side], hb = d.hurtBox(), v = s.k === 'vape', ball = s.k === 'ball', w = ball ? 13 : s.k === 'cup' ? 22 : v ? 34 + Math.min(26, s.t) : 62, B = ball ? [s.x - w, s.y - 12, s.x + w, s.y + 12] : [s.x - w, s.y - 30, s.x + w, s.y + 24]; if (ball) { s.vy += .13; s.y += s.vy; if (s.y > GY - 10 && s.vy > 0) { s.y = GY - 10; s.vy = s.bounced ? -2 : -5.4; s.vx *= .9; s.bounced = 1; Sound.fx('boing'); this.dust(s.x, 5); } } if (v) { s.vx *= .994; if (s.t % 3 === 0) FX.vape(s.x - s.vx * 5, s.y + rnd(-10, 10), Math.sign(s.vx) * .4, 1, 1); if (s.t % 16 === 0) FX.seed(s.x, s.y, 1); }
@@ -1152,15 +1142,22 @@ const G = {
     const tip = f.x + f.f * (96 + r.len), hb = o.hurtBox();
     if (!r.hit && r.t < 14 && hb && tip > hb[0] - 14 && f.x + 60 * f.f < hb[2] + 200 && Math.sign(o.x - f.x) === f.f && Math.abs(o.x - f.x) < 110 + r.len && GY - 176 > hb[1] && GY - 176 < hb[3]) {
       if (o.blocking) { r.hit = 0; r.t = 14; this.resolve(f, o, { dmg: 4, stun: 20, kb: 2 }, [hb[0], GY - 190, hb[2], GY - 160]); }
-      else { r.hit = 1; r.t0 = r.t; o.set('held'); o.hurtP = POSE.hurtLo; o.mv = null; o.rope = null; o.y = 0; o.vy = 0; o.f = -f.f; this.damage(f, o, 5, { sfx: 'slap', hs: 10, hi: 1 }); this.word(o.x, GY - 305, 'Vem pro networking!', GOLD, 32); }
+      else { r.hit = 1; r.t0 = r.t; o.set('held'); o.hurtP = POSE.hurtLo; o.mv = null; o.rope = null; o.y = 0; o.vy = 0; o.f = -f.f; this.damage(f, o, 8, { sfx: 'slap', hs: 10, hi: 1 }); this.word(o.x, GY - 305, 'Vem pro networking!', GOLD, 32); }
     }
     if (r.hit === 1) { const to = f.x + f.f * 124; if (f.t > 26) { o.x = lerp(o.x, to, .3); r.len = Math.max(0, Math.abs(o.x - f.x) - 96); this.dust(o.x, 1); } else r.len = Math.abs(o.x - f.x) - 96; if (f.t > 38 || Math.abs(o.x - to) < 8) { r.hit = 2; o.st = 'hurt'; o.stun = o.stun0 = 30; o.vx = 0; return null; } }
     return r.len <= 0 && !r.hit ? null : r;
   },
   callHeli(f) { const d = f.f; this.heli = { own: f, x: this.cam.x - d * (this.viewW / 2 + 260), y: 120, d, t: 0, drop: null }; Sound.fx('heli'); },
+  callBoat(f) { this.boat = { own: f, d: f.f, x: this.cam.x - f.f * (this.viewW / 2 + 900), t: 0, hit: 0 }; Sound.fx('boat'); },
+  tickBoat() {                             // lancha do papai: vem rente à areia; escapa quem pula ou defende na hora
+    const h = this.boat; if (!h) return; h.t++; h.x += h.d * 19; const o = this.f[1 - h.own.side], hb = o.hurtBox(), near = Math.abs(h.x - this.cam.x) < this.viewW / 2 + 220;
+    if (near) { this.shakeBy(2.4); for (let i = 0; i < 3; i++) this.fx.push({ k: 'foam', c: pick(['#ffffff', '#d8f3ff', '#a9e0f5']), x: h.x + h.d * rnd(60, 150), y: GY - rnd(0, 16), vx: h.d * rnd(4, 13), vy: rnd(-13, -4), s: rnd(3, 9), t: 0, life: rnd(16, 30) }); for (let i = 0; i < 2; i++) this.fx.push({ k: 'foam', c: '#e9f8ff', x: h.x - h.d * rnd(120, 190), y: GY - rnd(0, 10), vx: -h.d * rnd(0, 4), vy: rnd(-8, -2), s: rnd(5, 12), t: 0, life: rnd(18, 34) }); }
+    if (!h.hit && hb && Math.abs(h.x + h.d * 30 - o.x) < 96 && hb[3] > GY - 92) { h.hit = 1; Sound.fx('heavy'); Stage.hit(.9); this.hitBy(h.own, o, { dmg: 23, stun: 32, kb: 12, ky: -15, hs: 14, sfx: 'heavy', big: 1 }, [o.x - 40, GY - 130, o.x + 40, GY], h.d); }
+    if ((h.x - this.cam.x) * h.d > this.viewW / 2 + 420) this.boat = null;
+  },
   tickHeli() {
     const h = this.heli; if (!h) return; h.t++; h.x += h.d * 13; const o = this.f[1 - h.own.side];
-    if (!h.drop && (o.x - h.x) * h.d < 20) h.drop = { x: clamp(o.x, 60, WORLD - 60), y: h.y + 50, vy: 1, a: 0, land: 0 };
+    if (!h.drop && (o.x - h.x) * h.d < 20) h.drop = { x: clamp(o.x + o.vx * 6, 60, WORLD - 60), y: h.y + 50, vy: 3, a: 0, land: 0 };
     const p = h.drop; if (p && !p.land) {
       p.vy += .62; p.y += p.vy; p.a += .02;
       if (p.y >= GY - 40) {
@@ -1232,7 +1229,7 @@ const G = {
       const max = Math.min(this.viewW - (Lay.port ? 120 : 340), 820), d = Math.abs(b.x - a.x); if (d > max) { const e = (d - max) / 2 * Math.sign(b.x - a.x); a.x += e; b.x -= e; }
       const lo = this.cam.x - this.viewW / 2 / this.cam.z + (Lay.port ? 44 : 130), hi = this.cam.x + this.viewW / 2 / this.cam.z - (Lay.port ? 44 : 200); for (const f of this.f) f.x = clamp(f.x, Math.max(50, lo), Math.min(WORLD - 50, hi));
     }
-    this.tickShots(); this.tickHeli(); tickFx(); this.tickPhase(); this.camera();
+    this.tickShots(); this.tickHeli(); this.tickBoat(); tickFx(); this.tickPhase(); this.camera();
   },
   camera() {
     const c = this.cam, [a, b] = this.f, F = this.fin; let x = (a.x + b.x) / 2, z = clamp(this.viewW / (Math.abs(a.x - b.x) + 420), 1, 1.14), fy = 270, r = .1;
@@ -1446,7 +1443,7 @@ function drawDeck(g) {
     const q = D.sup, full = f.meter >= 100 && G.phase === 'fight'; if (port || full) {
       g.save(); g.translate(q.x, q.y); if (full) { const b = 1 + Math.sin(G.t * .2) * .03; g.scale(b, b); } const w = q.w, h = q.h; g.fillStyle = INK; g.beginPath(); g.roundRect(-w / 2 - 2, -h / 2 - 2, w + 4, h + 7, h / 2 + 2); g.fill(); g.fillStyle = full ? COL.magenta : shade('#e6d3b6', -.06); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.fill();
       if (!full) { g.save(); g.beginPath(); g.roundRect(-w / 2, -h / 2, w, h, h / 2); g.clip(); g.fillStyle = '#f3a9cc'; g.fillRect(-w / 2, -h / 2, w * f.meter / 100, h); g.restore(); }
-      g.font = `800 17px ${TEXT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = full ? '#fff' : INK; g.fillText(full ? (f.id === 'enzo' ? 'LIGAR PRO PAI' : 'CHAMAR O COACH') : 'MESADA ' + Math.floor(f.meter) + '%', 0, 1); g.restore();
+      g.font = `800 17px ${TEXT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = full ? '#fff' : INK; g.fillText(full ? (f.id === 'enzo' ? 'LIGAR PRO PAI' : 'CHAMAR A LANCHA') : 'MESADA ' + Math.floor(f.meter) + '%', 0, 1); g.restore();
     }
     g.restore();
   }
@@ -1469,6 +1466,19 @@ function drawShots(g) {
     g.fillStyle = f.C.scarf; g.strokeStyle = INK; g.lineWidth = 2; g.beginPath(); g.ellipse(x1, y1, 18, 15, 0, 0, TAU); g.fill(); g.stroke();
   }
 }
+let boatArt = null, boatK = 0;
+function drawBoat(g) {
+  const h = G.boat; if (!h || Math.abs(h.x - G.cam.x) > G.viewW / 2 + 260) return; const k = Math.min(3, Lay.sh * Lay.dpr / VH * 1.1);
+  if (!boatArt || Math.abs(boatK - k) > .05) {   // desenhada uma vez: casco, para-brisa e três convidados
+    boatK = k; boatArt = document.createElement('canvas'); boatArt.width = Math.ceil(420 * k); boatArt.height = Math.ceil(270 * k); const q = boatArt.getContext('2d'); q.scale(k, k); q.translate(200, 250); q.lineJoin = q.lineCap = 'round';
+    q.save(); q.beginPath(); q.rect(-200, -250, 420, 200); q.clip();
+    [[-104, 'winB', 2, 'grin'], [-50, 'win', 9, 'shout'], [2, 'winB', 6, 'smirk']].forEach(([x, p, i, e]) => { q.save(); q.translate(x, 6); q.scale(.68, .68); drawBody(q, solve(POSE[p]), GUESTS[i], { ex: FACE[e], glasses: i !== 9 }); q.restore(); }); q.restore();
+    q.strokeStyle = INK; q.lineWidth = 2.4; q.fillStyle = 'rgba(150,205,230,.75)'; q.beginPath(); q.moveTo(34, -72); q.lineTo(66, -112); q.lineTo(80, -112); q.lineTo(104, -70); q.closePath(); q.fill(); q.stroke();
+    const hull = new Path2D(); hull.moveTo(-182, -76); hull.quadraticCurveTo(-20, -66, 90, -72); hull.quadraticCurveTo(160, -74, 204, -92); hull.quadraticCurveTo(176, -34, 110, -2); hull.lineTo(-160, -2); hull.quadraticCurveTo(-186, -30, -182, -76); hull.closePath(); const w = q.createLinearGradient(0, -90, 0, 0); w.addColorStop(0, '#ffffff'); w.addColorStop(.55, '#eef1f4'); w.addColorStop(1, '#b9c3d0'); q.fillStyle = w; q.fill(hull); q.save(); q.clip(hull); q.fillStyle = '#26305e'; q.beginPath(); q.moveTo(-190, -30); q.quadraticCurveTo(60, -20, 210, -66); q.lineTo(210, 4); q.lineTo(-190, 4); q.closePath(); q.fill(); q.fillStyle = GOLD; q.beginPath(); q.moveTo(-190, -35); q.quadraticCurveTo(60, -25, 210, -71); q.lineTo(210, -66); q.quadraticCurveTo(60, -20, -190, -30); q.closePath(); q.fill(); q.restore(); q.stroke(hull);
+    q.strokeStyle = '#d9dee6'; q.lineWidth = 3.4; q.beginPath(); q.moveTo(108, -72); q.quadraticCurveTo(150, -98, 196, -96); q.moveTo(134, -76); q.lineTo(136, -90); q.moveTo(166, -84); q.lineTo(167, -96); q.stroke(); q.fillStyle = '#2c2834'; q.strokeStyle = INK; q.lineWidth = 2.4; q.beginPath(); q.roundRect(-206, -84, 28, 44, 7); q.fill(); q.stroke();
+  }
+  const b = Math.sin(h.t * .5) * 4; g.fillStyle = 'rgba(60,40,70,.3)'; g.beginPath(); g.ellipse(h.x, GY + 6, 170, 11, 0, 0, TAU); g.fill(); g.save(); g.translate(h.x, GY + 2 + b); g.scale(h.d, 1); g.rotate(-.05 + Math.sin(h.t * .35) * .02); g.drawImage(boatArt, -200, -250, 420, 270); g.translate(-60, -52); g.scale(h.d, 1); outText(g, 'Herdeiro I', 0, 0, 21, '#26305e', { lw: 0 }); g.restore();
+}
 function drawHeli(g) {
   const h = G.heli; if (!h) return; const p = h.drop;
   if (p && !p.land) { g.fillStyle = 'rgba(42,18,51,.35)'; const k = clamp(p.y / GY, .3, 1); g.beginPath(); g.ellipse(p.x, GY + 6, 74 * k, 11 * k, 0, 0, TAU); g.fill(); }
@@ -1488,7 +1498,7 @@ function drawWorld(g) {
   const [a, b] = G.f, top = b.st === 'atk' && a.st !== 'atk' ? b : a.st === 'atk' ? a : G.fin ? G.winner : b;
   if (G.fin && G.fin.k === 'p') { const l = G.f[1 - G.winner.side]; l.draw(g); G.winner.draw(g); } else { (top === a ? b : a).draw(g); top.draw(g); }
   if (G.fin) drawFinOver(g, G.fin, G.f[1 - G.winner.side]);
-  drawShots(g); drawHeli(g); drawFx(g); if (Lay.port && !G.fin && G.phase !== 'title') Stage.drawFront(g, v);
+  drawShots(g); drawBoat(g); drawHeli(g); drawFx(g); if (Lay.port && !G.fin && G.phase !== 'title') Stage.drawFront(g, v);
   if (G.bubble) drawBubble(g, G.bubble, v);
   g.restore();
   if (G.superT > 0) drawCutIn(g);
@@ -1569,7 +1579,7 @@ const SCREENS = {
     const m = 16, two = !port, col = two ? (W - m * 3) / 2 : W - m * 2, fs = Math.min(17, H * .026 + 4), blocks = [
       ['Os dois', INK, [['Soco 3 vezes', 'jab, jab e tapa na cara'], ['Baixo + soco', 'gancho que levanta'], ['Baixo + chute', 'rasteira'], ['Pulo + chute', 'voadora'], ['Defesa', 'segure para bloquear'], ['Barra azul', 'zerou, abriu a guarda'], ['Dois toques pro lado', 'corridinha']]],
       ['Enzo', LOOK.enzo.hudDark, [['Especial', 'bolinha rosa: pule ou devolva'], ['Trás + especial', 'copão voador'], ['Frente + especial', 'networking: puxa pelo lenço'], ['Baixo + especial', 'rolha na cara, pega no pulo'], ['Mesada cheia', 'helicóptero do pai']]],
-      ['Vicenzo', LOOK.vicenzo.hudDark, [['Especial', 'vape de melancia, faz tossir'], ['Trás + especial', 'frase de coach'], ['Frente + especial', 'pace de 4 e 30'], ['Baixo + especial', 'smash de beach tennis'], ['Mesada cheia', 'mentoria intensiva']]]];
+      ['Vicenzo', LOOK.vicenzo.hudDark, [['Especial', 'vape de melancia, faz tossir'], ['Trás + especial', 'frase de coach'], ['Frente + especial', 'pace de 4 e 30'], ['Baixo + especial', 'smash de beach tennis'], ['Mesada cheia', 'lancha do papai: pule']]]];
     let x = m, y = 62; const lh = Math.min(26, (H - 62 - 70 - (two ? 40 : 100)) / (two ? 11 : 18)); const f = Math.max(13.5, Math.min(17, lh * .74));
     blocks.forEach((b, i) => { if (two && i === 1) { x = m * 2 + col; y = 62; } outText(g, b[0], x, y + 8, 21, b[1], { lw: 0, align: 'left' }); y += 22; for (const [k, v] of b[2]) { g.font = `800 ${f}px ${TEXT}`; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillStyle = INK; g.fillText(k, x, y + lh * .7); g.font = `700 ${f}px ${TEXT}`; g.fillStyle = '#6a3d58'; const kx = x + col * .4; let s = v, z = f; while (g.measureText(s).width > col * .6 && z > 12.5) { z -= .5; g.font = `700 ${z}px ${TEXT}`; } g.fillText(s, kx, y + lh * .7); y += lh; } y += 12; });
     UI.tag(g, 'back', 'Entendi', W / 2 - 110, H - 64, 220, 48, () => { const p = UI.prev; UI.go(p === 'help' ? 'title' : p); }, { col: COL.magenta, ink: '#fff', size: 24 });
