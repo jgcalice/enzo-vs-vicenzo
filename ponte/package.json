@@ -1,0 +1,9 @@
+{
+  "name": "enzo-vs-vicenzo-ponte",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Liga dois celulares na luta online do Enzo vs Vicenzo",
+  "scripts": { "deploy": "wrangler deploy", "dev": "wrangler dev" },
+  "devDependencies": { "wrangler": "^4.177.0" }
+}

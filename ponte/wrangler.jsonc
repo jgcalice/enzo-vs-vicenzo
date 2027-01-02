@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "enzo-vs-vicenzo-ponte",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": false },
+  // só estes sites podem usar a ponte, separados por vírgula
+  "vars": { "SITES": "https://jgcalice.github.io" },
+  "durable_objects": { "bindings": [{ "name": "SALA", "class_name": "Sala" }] },
+  // o plano grátis da Cloudflare só aceita salas deste tipo
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Sala"] }]
+}
