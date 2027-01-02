@@ -21,6 +21,7 @@ for (const [nome, re] of [
   ['níveis (LEVELS)', /const LEVELS\s*=/],
   ['telas (UI.go)', /UI\.go\(/],
 ]) if (!re.test(fonte)) parar(`não achei ${nome} nesta versão do jogo. A contagem precisa ser ajustada em ferramentas/ganchos.js.`);
+if (/\bconst Net\s*=/.test(fonte) && !/\n  start\s*\(\s*\)\s*\{/.test(fonte)) parar('não achei o início da luta online (Net.start). Ajuste ferramentas/ganchos.js.');
 const partida = fonte.lastIndexOf('\nboot();');
 if (partida < 0) parar('não achei a linha boot(); que liga o jogo.');
 
